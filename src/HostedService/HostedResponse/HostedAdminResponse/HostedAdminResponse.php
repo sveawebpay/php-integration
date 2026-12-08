@@ -34,11 +34,11 @@ class HostedAdminResponse extends HostedResponse
 
         if (is_object($message)) {
             if (isset($message->mac) && isset($message->message)) {
-                $decodedXml = base64_decode($message->message);
+                $messageEncoded = (string) $message->message;
                 $secret = $config->getSecret(ConfigurationProvider::HOSTED_TYPE, $countryCode);
 
-                if ($this->validateMac($message->message, $message->mac, $secret)) {
-                    $this->formatXml($decodedXml);
+                if ($this->validateMac($messageEncoded, (string) $message->mac, $secret)) {
+                    $this->formatXml(base64_decode($messageEncoded));
                 } else {
                     $this->accepted = 0;
                     $this->resultcode = '0';

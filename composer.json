@@ -1,6 +1,5 @@
 {
   "name": "sveaekonomi/webpay",
-  "version": "3.16.1",
   "description": "Php integration library for Svea payment methods",
   "license": "Apache-2.0",
   "authors": [
@@ -10,17 +9,27 @@
     }
   ],
   "require": {
-    "sveaekonomi/checkout": "^1.0.0",
-    "php": ">=5.3.0",
+    "sveaekonomi/checkout": "^1.8.0",
+    "php": ">=7.4",
+    "ext-ctype": "*",
     "ext-curl": "*",
-    "ext-soap": "*"
+    "ext-filter": "*",
+    "ext-json": "*",
+    "ext-simplexml": "*",
+    "ext-soap": "*",
+    "ext-xmlwriter": "*"
   },
   "require-dev": {
-    "phpunit/phpunit": "^8"
+    "phpunit/phpunit": "^8.5.57"
   },
   "autoload": {
     "psr-4": {
       "Svea\\WebPay\\": "src"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "7.4.0"
     }
   },
   "scripts": {

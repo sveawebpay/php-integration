@@ -1,25 +1,19 @@
 language: php
 
-dist: trusty
-
-php:
-  - 5.6
-  - 7.0
-  - 7.1
-  - 7.2
+jobs:
+  include:
+    - php: "7.4.33"
+      dist: focal
+    - php: "8.3"
+      dist: jammy
 
 install:
-  - if [[ $TRAVIS_PHP_VERSION > '7.1' || $TRAVIS_PHP_VERSION = nightly ]]; then wget -O ~/.phpenv/versions/$(phpenv version-name)/bin/phpunit https://phar.phpunit.de/phpunit-7.phar; fi
-  - if [[ $TRAVIS_PHP_VERSION > '7.1' || $TRAVIS_PHP_VERSION = nightly ]]; then chmod 755 ~/.phpenv/versions/$(phpenv version-name)/bin/phpunit; fi
-
-matrix:
+  - composer install --no-interaction
+  - composer check-platform-reqs
 
 branches:
   only:
     - master
     - develop
 
-script: phpunit
-
-before_script:
-  - composer install --no-dev
+script: composer test
