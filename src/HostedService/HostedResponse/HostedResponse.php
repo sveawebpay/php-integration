@@ -35,14 +35,12 @@ class HostedResponse
      */
     public function validateMac($messageEncoded, $mac, $secret)
     {
-
-        $macKey = hash("sha512", $messageEncoded . $secret);
-
-        if ($mac == $macKey) {
-            return TRUE;
+        if (!is_string($messageEncoded) || !is_string($mac)) {
+            return false;
         }
 
-        return FALSE;
+        $expectedMac = hash("sha512", $messageEncoded . $secret);
+        return \hash_equals($expectedMac, $mac);
     }
 
     protected function setErrorParams($resultcode)

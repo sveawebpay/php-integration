@@ -50,7 +50,6 @@ class CardPaymentIntegrationTest extends \PHPUnit\Framework\TestCase
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_POST, count($fields));
         curl_setopt($ch, CURLOPT_POSTFIELDS, $fieldsString);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);     // follow redirects
         curl_setopt($ch, CURLOPT_HEADER, true);             // include headers in transfer history
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);        // return transfer history

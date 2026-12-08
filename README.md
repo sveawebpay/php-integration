@@ -112,9 +112,9 @@ The package is built as a fluent API so you can use method chaining when utilisi
 
 ### 1.1 Requirements <a name="i1-1"></a>
 This integration package has the following requirements:
-* PHP 5.3 or higher (5.6+ recommended)
-* <a href="https://getcomposer.org/download/">Composer</a>
-* SOAP needs to be enabled on your Web server
+* PHP 7.4 or higher
+* [Composer 2](https://getcomposer.org/download/)
+* The Ctype, cURL, Filter, JSON, SimpleXML, SOAP, and XMLWriter PHP extensions
 
 ### 1.2 Installation <a name="i1-2"></a>
 

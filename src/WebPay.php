@@ -48,7 +48,7 @@ use Svea\WebPay\WebService\GetPaymentPlanParams\PaymentPlanPricePerMonth;
  * The Svea\WebPay\WebPay and Svea\WebPay\WebPayAdmin entrypoint methods are built as a fluent API so you can use method chaining when implementing it in your code. We recommend making sure that your IDE code completion is enabled to make full use of this feature.
  *
  * ### Development environment
- * The Svea Svea\WebPay\WebPay PHP integration package is developed and tested using NetBeans IDE 7.3.1 with the phpunit 3.7.24 plugin.
+ * Run the unit suite with `composer test` after installing the development dependencies with `composer install`.
  * @author Anneli Halld'n, Daniel Brolund, Kristian Grossman-Madsen for Svea Svea\WebPay\WebPay
  */
 class WebPay

@@ -5,7 +5,6 @@ namespace Svea\WebPay\HostedService\HostedAdminRequest;
 use Svea\WebPay\Helper\Helper;
 use Svea\WebPay\HostedService\HostedRequest;
 use Svea\WebPay\Config\ConfigurationProvider;
-use Svea\WebPay\Config\SveaConfigurationProvider;
 use Svea\WebPay\HostedService\HostedResponse\HostedAdminResponse\LowerTransactionResponse;
 use Svea\WebPay\HostedService\HostedResponse\HostedAdminResponse\ConfirmTransactionResponse;
 
@@ -57,28 +56,7 @@ class LowerTransaction extends HostedRequest
      */
     public function doRequest()
     {
-        $fields = $this->prepareRequest();
-
-        $fieldsString = "";
-        foreach ($fields as $key => $value) {
-            $fieldsString .= $key . '=' . $value . '&';
-        }
-        rtrim($fieldsString, '&');
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $this->config->getEndPoint(SveaConfigurationProvider::HOSTED_ADMIN_TYPE) . $this->method);
-        curl_setopt($ch, CURLOPT_POST, count($fields));
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $fieldsString);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        //force curl to trust https
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        //returns a html page with redirecting to bank...
-        $responseXML = curl_exec($ch);
-        curl_close($ch);
-
-        // create Svea\WebPay\Response\SveaResponse to handle response
-        $responseObj = new \SimpleXMLElement($responseXML);
-        $lowerTransactionResponse = $this->parseResponse($responseObj);
+        $lowerTransactionResponse = parent::doRequest();
         $returnResponse = $lowerTransactionResponse;
 
         // handle alsoDoConfirm flag

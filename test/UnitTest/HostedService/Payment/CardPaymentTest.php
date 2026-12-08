@@ -67,6 +67,40 @@ class CardPaymentTest extends \PHPUnit\Framework\TestCase {
         $this->assertEquals('-12500', $xmlMessage->orderrows->row[2]->amount);
     }
 
+    /** @dataProvider vatRoundingCases */
+    public function testCardPaymentRoundsItemAndTotalVatToEven($amountExVat, $amountIncVat, $quantity, $expectedItemVat, $expectedTotalVat)
+    {
+        $form = WebPay::createOrder(ConfigurationService::getDefaultConfig())
+            ->addOrderRow(WebPayItem::orderRow()
+                ->setName('Item')
+                ->setAmountExVat($amountExVat)
+                ->setAmountIncVat($amountIncVat)
+                ->setQuantity($quantity)
+            )
+            ->setCountryCode('SE')
+            ->setCurrency('SEK')
+            ->setClientOrderNumber('33')
+            ->usePayPageCardOnly()
+            ->setReturnUrl('https://example.com/return')
+            ->getPaymentForm();
+
+        $xml = new \SimpleXMLElement($form->xmlMessage);
+        $this->assertSame($expectedItemVat, (string) $xml->orderrows->row->vat);
+        $this->assertSame($expectedTotalVat, (string) $xml->vat);
+    }
+
+    public function vatRoundingCases()
+    {
+        return [
+            'below the midpoint' => [69.99, 87.4874999999, 30, '1750', '52492'],
+            'exact midpoint rounds down to even' => [69.99, 87.4875, 30, '1750', '52492'],
+            'above the midpoint' => [69.99, 87.4875000001, 30, '1750', '52493'],
+            'exact midpoint rounds up to even' => [69.99, 87.4885, 30, '1750', '52496'],
+            'single item rounds down to even' => [4.02, 5.025, 1, '100', '100'],
+            'single item rounds up to even' => [4.06, 5.075, 1, '102', '102'],
+        ];
+    }
+
     public function testCardPaymentForEngCustomer() {
         $config = ConfigurationService::getDefaultConfig();
         $rowFactory = new TestUtil();

@@ -12,6 +12,25 @@ use Svea\WebPay\Config\ConfigurationProvider;
  */
 class SveaResponseTest extends \PHPUnit\Framework\TestCase
 {
+    public function test_rejects_invalid_hosted_payment_macs()
+    {
+        $config = ConfigurationService::getDefaultConfig();
+        $message = base64_encode('<response><statuscode>0</statuscode></response>');
+        $secret = $config->getSecret(ConfigurationProvider::HOSTED_TYPE, 'SE');
+        $validMac = hash('sha512', $message . $secret);
+        $invalidMacs = array(
+            substr($validMac, 1),
+            $validMac . '0',
+            substr($validMac, 0, -1) . ($validMac[127] === '0' ? '1' : '0'),
+            array($validMac),
+        );
+
+        foreach ($invalidMacs as $mac) {
+            $response = new SveaResponse(array('response' => $message, 'mac' => $mac), 'SE', $config);
+            $this->assertSame(0, $response->getResponse()->accepted);
+            $this->assertSame('Response failed authorization. MAC not valid.', $response->getResponse()->errormessage);
+        }
+    }
 
     public function test_handles_response_which_is_null()
     {

@@ -98,19 +98,19 @@ class HostedRowFormatter
             $rawVat = floatval($row->amountExVat) * ($row->vatPercent / 100);
 
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
 
         } elseif (isset($row->amountIncVat) && isset($row->vatPercent)) {
             $rawAmount = $row->amountIncVat;
             $rawVat = $row->amountIncVat - ($row->amountIncVat / ($row->vatPercent / 100 + 1));
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
 
         } else {
             $rawAmount = $row->amountIncVat;
             $rawVat = ($row->amountIncVat - $row->amountExVat);
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
         }
 
         if (isset($row->unit)) {
@@ -129,7 +129,18 @@ class HostedRowFormatter
         $this->totalAmount += ($tempRow->amount * $row->quantity);
         $this->totalVat += ($tempRow->vat * $row->quantity);
         $this->rawAmount += Helper::bround(($rawAmount * $row->quantity), 2) * 100;
-        $this->rawVat += Helper::bround(($rawVat * $row->quantity), 2) * 100;
+        $this->rawVat += $this->formatVatInMinorUnits($rawVat * $row->quantity);
+    }
+
+    private function formatVatInMinorUnits($vat)
+    {
+        // PHP 8.4 removed the 15-significant-digit pre-rounding that resolved half-cent ties.
+        // Apply it only where 15 digits retain at least one sub-cent digit.
+        if (PHP_VERSION_ID >= 80400 && abs($vat) < 1e12) {
+            $vat = (float) sprintf('%.14e', $vat);
+        }
+
+        return Helper::bround($vat, 2) * 100;
     }
 
     private function formatShippingFeeRows($row)
@@ -155,19 +166,19 @@ class HostedRowFormatter
             $rawAmount = floatval($row->amountExVat) * ($row->vatPercent / 100 + 1);
             $rawVat = floatval($row->amountExVat) * ($row->vatPercent / 100);
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
 
         } elseif (isset($row->amountIncVat) && isset($row->vatPercent)) {
             $rawAmount = $row->amountIncVat;
             $rawVat = $row->amountIncVat - ($row->amountIncVat / ($row->vatPercent / 100 + 1));
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
 
         } else {
             $rawAmount = $row->amountIncVat;
             $rawVat = ($row->amountIncVat - $row->amountExVat);
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
         }
 
         if (isset($row->unit)) {
@@ -204,19 +215,19 @@ class HostedRowFormatter
             $rawAmount = floatval($row->amountExVat) * ($row->vatPercent / 100 + 1);
             $rawVat = floatval($row->amountExVat) * ($row->vatPercent / 100);
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
 
         } elseif (isset($row->amountIncVat) && isset($row->vatPercent)) {
             $rawAmount = $row->amountIncVat;
             $rawVat = $row->amountIncVat - ($row->amountIncVat / ($row->vatPercent / 100 + 1));
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
 
         } else {
             $rawAmount = $row->amountIncVat;
             $rawVat = ($row->amountIncVat - $row->amountExVat);
             $tempRow->setAmount(Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat($this->formatVatInMinorUnits($rawVat));
         }
 
         if (isset($row->unit)) {
@@ -251,7 +262,7 @@ class HostedRowFormatter
             $rawAmount = $row->amount;
             $rawVat = $this->rawVat / 100 * $discountInPercent;     // divide by 100 so that our "round and multiply" works in setVat below
             $tempRow->setAmount(-Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(-Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat(-$this->formatVatInMinorUnits($rawVat));
         }
 
         // if specified amount ex vat, split the discount across vat rates according to relative amounts taken ex vat. as we apply the discount before tax,
@@ -261,25 +272,25 @@ class HostedRowFormatter
             $rawAmount = $row->amountExVat;
             $rawVat = $this->rawVat / 100 * $discountInPercent;     // divide by 100 so that our "round and multiply" works in setVat below
             $tempRow->setAmount(-Helper::bround($rawAmount + $rawVat, 2) * 100);
-            $tempRow->setVat(-Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat(-$this->formatVatInMinorUnits($rawVat));
         } // calculate amount, vat from two out of three given by customer, see unit tests in HostedPaymentTest
         elseif (isset($row->amountExVat) && isset($row->vatPercent)) {
             $rawAmount = $row->amountExVat * ($row->vatPercent / 100 + 1);
             $rawVat = $row->amountExVat * ($row->vatPercent / 100);
             $tempRow->setAmount(-Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(-Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat(-$this->formatVatInMinorUnits($rawVat));
 
         } elseif (isset($row->amount) && isset($row->vatPercent)) {
             $rawAmount = $row->amount;
             $rawVat = $row->amount - ($row->amount / ($row->vatPercent / 100 + 1));
             $tempRow->setAmount(-Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(-Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat(-$this->formatVatInMinorUnits($rawVat));
 
         } else {
             $rawAmount = $row->amount;
             $rawVat = ($row->amount - $row->amountExVat);
             $tempRow->setAmount(-Helper::bround($rawAmount, 2) * 100);
-            $tempRow->setVat(-Helper::bround($rawVat, 2) * 100);
+            $tempRow->setVat(-$this->formatVatInMinorUnits($rawVat));
         }
 
         if (isset($row->unit)) {
@@ -325,7 +336,7 @@ class HostedRowFormatter
         $rawVat = $this->rawVat / 100 * $row->discountPercent / 100;
 
         $tempRow->setAmount(-Helper::bround($rawAmount, 2) * 100);
-        $tempRow->setVat(-Helper::bround($rawVat, 2) * 100);
+        $tempRow->setVat(-$this->formatVatInMinorUnits($rawVat));
 
         $tempRow->setQuantity(1);
 
